@@ -73,7 +73,7 @@ header .sp{flex:1}
 #modes{display:grid;grid-template-columns:repeat(7,1fr);margin:4px 4px 0;border-top:1px solid var(--line)}
 #modes button{color:var(--mut);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:11.5px;letter-spacing:-.01em;min-height:54px;min-width:0;padding:4px 0;white-space:nowrap}@media(max-width:379px){#modes button{font-size:10.5px}}
 #gs{border:1px solid var(--line);align-self:center;font-size:14px}#gs[aria-pressed=true]{background:var(--ink);color:#19181b}
-#modes button svg{margin:0}
+#modes button svg{margin:0}.bos #modes{border-top:0}
 #modes button[aria-pressed=true]{color:var(--acc);font-weight:700}
 #sheet{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;z-index:5}
 #sheet img{width:100%;height:100%;object-fit:contain;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
@@ -106,8 +106,8 @@ header .sp{flex:1}
 <main id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><canvas id="loupe" width="396" height="396" hidden></canvas>
 <div id="msg" role="status" hidden></div>
 <div id="start"><button class="pri" id="pick">Fotoğraf seç</button><span>Bu yüz örnek. Fotoğrafın telefonundan çıkmaz.</span></div></main>
-<section id="panel">
-<div id="fp"><div class="row" id="regs"></div><div class="row" id="pars"></div>
+<section id="panel" class="bos">
+<div id="fp" hidden><div class="row" id="regs"></div><div class="row" id="pars"></div>
 <div class="sl"><input type="range" id="val" min="-100" max="100" value="0" aria-label="Değer"><output id="vo" for="val">0</output></div>
 <div class="row opt"><span class="seg" id="side"></span><button id="nextf" hidden></button><button id="bgk" aria-pressed="true">Arka plan sabit</button><button id="manual">Yüzü işaretle</button></div></div>
 <div id="bp" hidden><div class="tl"><div class="row" id="tools"></div><button id="dir" hidden></button></div>
@@ -117,7 +117,7 @@ header .sp{flex:1}
 <form class="sl" id="nmr" hidden><input type="text" id="nm" maxlength="24" placeholder="Filtrene ad ver" aria-label="Filtre adı" autocomplete="off" enterkeyhint="done"><button class="pri">Sakla</button><button type="button" id="nx">Vazgeç</button></form></div>
 <div id="dp" hidden><div class="row" id="ags"></div><div class="row" id="aps"></div><div class="sl"><input type="range" id="av" min="-100" max="100" value="0" aria-label="Değer"><output id="avo" for="av">0</output></div><div class="row opt"><span class="seg" id="tg"></span><button id="au" class="ob">Otomatik</button></div></div>
 <div id="kp" hidden><div class="row" id="ks"></div><div class="sl"><label for="kr">Eğrilik</label><input type="range" id="kr" min="-20" max="20" step="0.5" value="0"><output id="kro" for="kr">0°</output></div><div class="row opt"><button id="k9" class="ob">90° döndür</button><button id="k0" class="ob">Kırpmayı kaldır</button></div></div>
-<div id="modes"><button id="mf" aria-pressed="true"><svg class="i"><use href="#i-face"/></svg>Yüz</button><button id="mb" aria-pressed="false"><svg class="i"><use href="#i-br"/></svg>Fırça</button><button id="mr" aria-pressed="false"><svg class="i"><use href="#i-sun"/></svg>Rötuş</button><button id="ma" aria-pressed="false"><svg class="i"><use href="#i-bg"/></svg>Arka plan</button><button id="mc" aria-pressed="false"><svg class="i"><use href="#i-fl"/></svg>Filtre</button><button id="md" aria-pressed="false"><svg class="i"><use href="#i-ay"/></svg>Ayar</button><button id="mk" aria-pressed="false"><svg class="i"><use href="#i-kr"/></svg>Kırp</button></div>
+<div id="modes"><button id="mf" aria-pressed="false"><svg class="i"><use href="#i-face"/></svg>Yüz</button><button id="mb" aria-pressed="false"><svg class="i"><use href="#i-br"/></svg>Fırça</button><button id="mr" aria-pressed="false"><svg class="i"><use href="#i-sun"/></svg>Rötuş</button><button id="ma" aria-pressed="false"><svg class="i"><use href="#i-bg"/></svg>Arka plan</button><button id="mc" aria-pressed="false"><svg class="i"><use href="#i-fl"/></svg>Filtre</button><button id="md" aria-pressed="false"><svg class="i"><use href="#i-ay"/></svg>Ayar</button><button id="mk" aria-pressed="false"><svg class="i"><use href="#i-kr"/></svg>Kırp</button></div>
 </section></div>
 <div id="sheet" hidden><p id="stx"></p><img id="out" alt="Düzenlenmiş fotoğraf"><div><button id="back">Düzenlemeye dön</button><button id="dl" class="pri" hidden>Dosyayı indir</button></div></div>
 <input type="file" id="file" accept="image/*" hidden>
@@ -131,15 +131,26 @@ header .sp{flex:1}
 #giris h1{margin:0;font-size:clamp(42px,12vw,54px);line-height:1;font-weight:600;letter-spacing:-.035em;color:#fbeedd}
 #giris button{background:#f3b768;color:#231405;font-size:18px;min-height:56px;width:min(100%,320px);border-radius:16px}
 #giris #gz{display:none}
-#giris.d{background:none}#giris.d #gz{display:block}#giris.d .k{visibility:hidden}
+#giris.d{background-color:transparent;transition:background-color 0s .3s}#giris.d #gz{display:block;animation:gz .25s}@keyframes gz{from{opacity:0}}#giris.d .k{visibility:hidden;transition:visibility 0s .3s}
 #giris.d .y{opacity:0;transform:none;transition:opacity .3s}
 #giris.c{opacity:0;pointer-events:none}
+/* Başla: kenarında dönen kırmızı neon */
+@property --dn{syntax:'<angle>';inherits:true;initial-value:0deg}
+@keyframes dn{to{--dn:360deg}}
+#giris #girisBasla{--nr:conic-gradient(from var(--dn),#7a0f1a 0deg,#7a0f1a 80deg,#c9142a 170deg,#ff2438 270deg,#ff6a70 325deg,#ffd9d6 345deg,#ff3a4a 354deg,#7a0f1a 360deg);--ng:conic-gradient(from var(--dn),#5a0510 0deg,#5a0510 80deg,#b80a1e 170deg,#ff0f28 270deg,#ff2a3c 345deg,#5a0510 360deg);position:relative;isolation:isolate;background:none;color:#fff3f0;border-radius:28px;letter-spacing:.03em;text-shadow:0 0 16px #ff2a3a8c;animation:dn 2.8s linear infinite;transition:transform .15s}
+#girisBasla::before,#girisBasla::after{content:'';position:absolute;border-radius:inherit;pointer-events:none}
+#girisBasla::before{inset:0;z-index:-1;border:2px solid transparent;background:radial-gradient(120% 140% at 50% 120%,#3a070d,#0c0304 70%) padding-box,var(--nr) border-box}
+#girisBasla::after{inset:-3px;z-index:-2;background:var(--ng);filter:blur(14px);opacity:.95}
+#girisBasla:active{transform:scale(.97)}
+/* Başlık: küçük, düz beyaz; yüzü kapatmaz */
+#giris .y{padding:40px 24px calc(26px + env(safe-area-inset-bottom,0px));gap:14px}
+#giris h1{font-size:28px;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:#fff}
+#giris #girisBasla{width:200px;min-height:48px;padding:0;font-size:17px;font-weight:600}
 @media(min-aspect-ratio:4/5){
 #giris .k{left:36%}
 #giris canvas,#giris img{object-fit:contain;object-position:50% 50%}
 #giris .y{inset:0 auto 0 0;width:46%;align-content:center;justify-items:start;text-align:left;padding:24px 24px 24px 8vw;gap:32px;background:none}
-#giris h1{font-size:clamp(44px,7.5vw,112px)}
-#giris button{width:auto;padding:0 44px}}
+#giris h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){#giris,#giris .k,#giris .y{transition:none}#giris .k{transform:none!important}}
 </style>
 <div id="giris" role="dialog" aria-label="Giriş"><div class="k"><canvas id="gv" width="720" height="1280" aria-hidden="true"></canvas><img id="gi" alt="Karanlıktan altın ışığa çıkan sakallı bir erkeğin portresi"></div><canvas id="gz" aria-hidden="true"></canvas><div class="y"><h1>Yüz Atölyesi</h1><button class="pri" id="girisBasla">Başla</button></div></div>
@@ -152,47 +163,39 @@ const J='data:image/jpeg;base64,',show=()=>g.classList.add('h');
 const end=()=>{if(over)return;over=true;show();dispatchEvent(new Event('girisbitti'));ready=[]};
 const still=()=>{const s=window.GIRIS&&GIRIS.son;im.onload=()=>{im.style.opacity=1};im.src=s?J+s:'giris-son.jpg?v=e70254a3';end()};
 const bitir=()=>{if(done>1)return;done=2;app.style.transform='';app.inert=false;g.remove();window.GOZ=window.GIRIS=null;dispatchEvent(new Event('girisacildi'))};
-const close=()=>{if(done)return;done=1;end();if(window.GOZ&&yama.ok)dal();else{app.inert=false;g.classList.add('c');setTimeout(bitir,700)}};
-// Işığa dalış: portreden sol göze yaklaşır (göz hep kendi gözü), gözdeki ışık yansıması büyüyüp altın ışığa döner, uygulama içinden açılır.
-const yama=new Image(),ham=new Image(),yakin=new Image(),AX=366.75,AY=829.6;
-// yumuşak ışık lekesi, bir kez çizilir
-const leke=(st)=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),o=x.createRadialGradient(256,256,0,256,256,256);st.forEach(v=>o.addColorStop(v[0],v[1]));x.fillStyle=o;x.fillRect(0,0,512,512);return c};
+const close=()=>{if(done)return;done=1;tb=performance.now();hamAl();end();const duz=()=>{app.inert=false;g.classList.add('c');setTimeout(bitir,700)};ham.decode().then(()=>{try{dal()}catch{duz()}},duz)};
+// Göz bebeğine giriş: portreden sol göze yaklaşır (göz hep kendi gözü), göz bebeğinin karanlığı kaplar, uygulama karanlıktan belirir. Efekt, parlama yok.
+const yama=new Image(),ham=new Image(),yakin=new Image(),AX=359.6,AY=837.75;let tb=0,tz=0;
+const hamAl=()=>{if(!ham.src)ham.src=window.GIRIS&&GIRIS.son?J+GIRIS.son:'giris-son.jpg?v=e70254a3'};
 const dal=()=>{const c=document.getElementById('gz'),r=g.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1700/Math.max(r.width,r.height)),W=c.width=Math.round(r.width*d),H=c.height=Math.round(r.height*d),x=c.getContext('2d');
   const wide=r.width/r.height>=.8,bx=wide?W*.36:0,bw=W-bx,s0=(wide?Math.min:Math.max)(bw/1080,H/1920),ex=bx+(bw-1080*s0)/2+AX*s0,ey=(H-1920*s0)*(wide?.5:.36)+AY*s0;
-  const mn=Math.min(W,H),yar=Math.hypot(W,H)/2,TE=Math.log(mn*.95/60/s0),DUR=2800,a=.4,ss=(p,q,v)=>{v=Math.max(0,Math.min(1,(v-p)/(q-p)));return v*v*(3-2*v)};
-  const isik=leke([[0,'rgba(255,250,236,1)'],[.1,'rgba(255,236,196,.95)'],[.3,'rgba(246,190,112,.6)'],[.6,'rgba(214,128,48,.2)'],[1,'rgba(150,70,16,0)']]),toz=leke([[0,'rgba(255,226,170,.9)'],[.3,'rgba(243,183,104,.45)'],[1,'rgba(243,183,104,0)']]);
-  const dolu=x.createRadialGradient(W/2,H/2,0,W/2,H/2,yar);[[0,'#ffe9c0'],[.3,'#f6c882'],[.7,'#d99443'],[1,'#8f5219']].forEach(v=>dolu.addColorStop(...v));
-  const tz=Array.from({length:34},(_,i)=>{const r=n=>{const v=Math.sin(i*n+n)*43758.5453;return v-Math.floor(v)};return{a:r(12.9)*6.283,r:.12+r(78.2)*.9,z:.35+r(37.7)*.9,b:.003+r(93.9)*.008}});
+  const TE=Math.log(Math.min(W,H)*2.5/60/s0),DUR=3200,ss=(p,q,v)=>{v=Math.max(0,Math.min(1,(v-p)/(q-p)));return v*v*(3-2*v)};
   let t0=0,lt=0,ilk=0;g.classList.add('d');
-  const ciz=t=>{if(done>1)return;if(ilk<3){ilk++;t0=t}else if(t-lt>90)t0+=t-lt-16;lt=t;const u=Math.min(1,(t-t0)/DUR),v=Math.min(1,u/.68),f=(v<a?v*v/(2*a):v-a/2)/(1-a/2),T=TE*f,s=s0*Math.exp(T),e=ss(0,.62,f),X=ex+(W/2-ex)*e,Y=ey+(H/2-ey)*e;
-    x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);const ac=ss(.66,1,u);
-    if(u<.74){x.drawImage(ham,X-AX*s,Y-AY*s,1080*s,1920*s);
-      const p=ss(.05,.4,T);if(p){x.globalAlpha=p;x.drawImage(yk,X-277.75*s,Y-467.6*s,540*s,960*s)}
-      const p2=ss(.7,1.2,T);if(p2){x.globalAlpha=p2;x.drawImage(yn,X-100.25*s,Y-100.6*s,200*s,200*s);
-        const p3=ss(.44,.64,u)*.22;if(p3){x.globalCompositeOperation='lighter';x.globalAlpha=p3;x.drawImage(yn,X-100.25*s,Y-100.6*s,200*s,200*s)}}
-      x.globalCompositeOperation='lighter';
-      for(const d of tz){const k=Math.exp(T*d.z*.55),q=d.r*mn*.5*k,b=d.b*mn*k;x.globalAlpha=ss(.03,.2,u)*(1-ss(.55,.7,u))*.22;x.drawImage(toz,X+Math.cos(d.a+u*.3)*q-b,Y+Math.sin(d.a+u*.3)*q-b,2*b,2*b)}
-      const l=ss(.43,.76,u);if(l){const R=3.5*s+yar*2.6*l*l*l,S=W*(.06+1.5*l);x.globalAlpha=Math.min(1,l*3);x.drawImage(isik,X-R,Y-R,2*R,2*R);
-        const n=mn*(.006+.05*l*l);x.globalAlpha=Math.min(.85,l*2.4);x.drawImage(isik,X-S,Y-n,2*S,2*n);x.drawImage(isik,X-S*.45,Y-n*2.2,S*.9,n*4.4)}}
-    const d=ss(.6,.73,u);if(d){x.globalCompositeOperation='source-over';x.globalAlpha=d;x.fillStyle=dolu;x.fillRect(0,0,W,H)}
-    if(ac){const R=Math.max(1,yar*2.1*ac),o=x.createRadialGradient(W/2,H/2,0,W/2,H/2,R);o.addColorStop(0,'#000');o.addColorStop(.42,'#000');o.addColorStop(.7,'rgba(0,0,0,.55)');o.addColorStop(1,'#0000');x.globalAlpha=Math.min(1,ac*4);x.globalCompositeOperation='destination-out';x.fillStyle=o;x.fillRect(0,0,W,H);
-      app.style.transform=`scale(${1-.12*(1-ac)*(1-ac)})`}
+  const ciz=t=>{if(done>1)return;if(ilk<3){ilk++;t0=t}else if(t-lt>100)t0+=t-lt-100;lt=t;const u=Math.min(1,(t-t0)/DUR),v=Math.min(1,u/.74),f=v*v*(1.7-.7*v),T=TE*f,s=s0*Math.exp(T),e=ss(0,.6,f),X=ex+(W/2-ex)*e,Y=ey+(H/2-ey)*e;
+    x.globalAlpha=1;x.fillStyle='#000';
+    if(u<.72){x.fillRect(0,0,W,H);x.drawImage(ham,X-AX*s,Y-AY*s,1080*s,1920*s);
+      const hz=tz?Math.min(1,(performance.now()-tz)/250):0,p=hz*ss(.05,.4,T);if(p){x.globalAlpha=p;x.drawImage(yk,X-270.6*s,Y-475.75*s,540*s,960*s)}
+      const p2=hz*ss(.7,1.2,T);if(p2){x.globalAlpha=p2;x.drawImage(yn,X-93.1*s,Y-108.75*s,200*s,200*s)}
+      const k=ss(.5,.72,u);if(k){x.globalAlpha=k;x.fillRect(0,0,W,H)}}
+    else{const k=ss(.73,1,u);x.clearRect(0,0,W,H);x.globalAlpha=1-k;x.fillRect(0,0,W,H);app.style.transform=`scale(${1.045-.045*ss(.7,1,u)})`}
     if(u<1)requestAnimationFrame(ciz);else bitir()};
   requestAnimationFrame(ciz)};
 let yk,yn;const al2=(f,y)=>{const s=document.createElement('script');s.src=f;s.onload=y;document.head.append(s)};
-addEventListener('girisbitti',()=>al2('goz.js?v=464119f8',()=>{ham.src=window.GIRIS&&GIRIS.son?J+GIRIS.son:'giris-son.jpg?v=e70254a3';yama.onload=async()=>{yakin.src=J+GOZ.yakin;try{await ham.decode();await yakin.decode()}catch{return}
+// dosya, düğme çıkmadan iner; ağır çözme giriş bitince ya da Başla'ya basılınca. Hazır olmasa da yaklaşma başlar, ayrıntı sonradan eklenir.
+let ist=0,hzr=0;const gozAl=()=>{if(!ist){ist=1;al2('goz.js?v=464119f8',()=>{if(over)coz()})}},coz=()=>{if(hzr||!window.GOZ)return;hzr=1;yama.onload=async()=>{yakin.src=J+GOZ.yakin;try{await yakin.decode()}catch{return}
   // yamanın kenarı alttaki portreye yumuşak karışır
   const yum=(m,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(m,0,0);x.globalCompositeOperation='destination-in';for(const v of[[w,0],[0,h]]){const o=x.createLinearGradient(0,0,...v);o.addColorStop(0,'#0000');o.addColorStop(.12,'#000');o.addColorStop(.88,'#000');o.addColorStop(1,'#0000');x.fillStyle=o;x.fillRect(0,0,w,h)}return c};
-  if(done)return;yk=yum(yama,1440,2560);yn=yum(yakin,1600,1600);const w=document.getElementById('gz').getContext('2d');for(const v of[ham,yk,yn])w.drawImage(v,0,0,300,150);yama.ok=1};if(window.GOZ)yama.src=J+GOZ.yama}),{once:true});
+  if(done>1)return;yk=yum(yama,1440,2560);yn=yum(yakin,1600,1600);const w=document.getElementById('gz').getContext('2d');if(!done)for(const v of[ham,yk,yn])w.drawImage(v,0,0,300,150);tz=performance.now()};yama.src=J+GOZ.yama};
+addEventListener('girisbitti',()=>{gozAl();coz()},{once:true});
 b.addEventListener('click',e=>{e.stopPropagation();close()});
-g.addEventListener('click',()=>{if(done)bitir();else if(!g.classList.contains('h'))still()}); // ilk dokunuş girişi atlar
+g.addEventListener('click',()=>{if(done){if(performance.now()-tb>700)bitir()}else if(!g.classList.contains('h'))still()}); // ilk dokunuş girişi atlar
 const fill=()=>{for(let i=n;i<Math.min(n+8,fr.length);i++)if(!ready[i]){const m=ready[i]=new Image();m.onload=()=>{m.ok=1};m.onerror=()=>{m.bad=1};m.src=J+fr[i][1]}};
 // sahibi istedi: giriş, cihazda animasyonlar kapalı olsa da oynar
 const step=t=>{if(over||done)return;fill();const m=ready[n];
   if(m&&(m.ok||m.bad)){const at=fr[n][0]*1000/24;if(!t0)t0=t-at;
     if(t-t0>=at){if(t-t0>at+120)t0=t-at;if(m.ok)cx.drawImage(m,0,0,720,1280);if(fr[n][0]>=76)show();ready[n]=0;n++;if(parts==3&&n>=fr.length)return still()}}
   requestAnimationFrame(step)};
-const get=k=>{const s=document.createElement('script');s.src=`giris-${k}.js?v=f51447ad`;s.onerror=still;s.onload=()=>{if(over||done)return;if(!window.GIRIS||!GIRIS[k])return still();fr=fr.concat(GIRIS[k]);parts=k;if(k==1)requestAnimationFrame(step);if(k<3)get(k+1)};document.head.append(s)};
+const get=k=>{const s=document.createElement('script');s.src=`giris-${k}.js?v=f51447ad`;s.onerror=still;s.onload=()=>{if(over||done)return;if(!window.GIRIS||!GIRIS[k])return still();fr=fr.concat(GIRIS[k]);parts=k;if(k==1)requestAnimationFrame(step);if(k==1)hamAl();if(k<3)get(k+1);else gozAl()};document.head.append(s)};
 get(1);setTimeout(()=>{if(!over)still()},15000);
 }
 </script>
@@ -292,7 +295,7 @@ function faceMap(f,x,y){ // tmp: kaynak konum
   const dx=(G[o]*w0+G[o+2]*w1+G[p]*w2+G[p+2]*w3)*W,dy=(G[o+1]*w0+G[o+3]*w1+G[p+1]*w2+G[p+3]*w3)*W;
   tmp[0]=x+dx*f.c-dy*f.s;tmp[1]=y+dx*f.s+dy*f.c}
 /* ---------- durum ---------- */
-let iw=0,ih=0,nx=0,ny=0,cell=1,B=null,Z=null,faces=[],af=0,mode='f',reg=2,par=[0,0,0,0,0,0,0],side=2,tool=0,view={s:1,x:0,y:0},orig=false,demo=true,taps=null,shared=false,busy=false;
+let iw=0,ih=0,nx=0,ny=0,cell=1,B=null,Z=null,faces=[],af=0,mode='',reg=2,par=[0,0,0,0,0,0,0],side=2,tool=0,view={s:1,x:0,y:0},orig=false,demo=true,taps=null,shared=false,busy=false;
 let hist=[],hp=-1;
 /* ---------- WebGL ---------- */
 const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:false}),ov=$('ov'),oc=ov.getContext('2d'),lp=$('loupe'),lc=lp.getContext('2d');
@@ -625,7 +628,7 @@ function ui(){
   $('nextf').hidden=faces.length<2;$('bgk').hidden=!mk;$('nextf').textContent=`Yüz ${af+1}/${faces.length}`;
   mode=='r'?chips('tools',RT,rt,i=>{rt=i;prefs();ui();draw(0)}):chips('tools',TOOLS,TID.indexOf(tool),i=>{tool=TID[i];ui();draw(0)});$('dir').hidden=mode!='b'||tool<7;$('ral').textContent=mode=='r'?'Işığı azalt':'Hepsini azalt';
   for(const[a,k]of[['gk','k'],['gb','b'],['ge','e']]){$(a).value=G[k];$(a+'o').textContent=G[k];$(a).disabled=!F}$('gs').disabled=!F;$('gs').setAttribute('aria-pressed',G.k==100);$('dir').textContent=(dir>0)==(tool==7)?'Yön: sağa':'Yön: sola';
-  $('fp').hidden=mode!='f';$('bp').hidden=!brm();$('ap').hidden=mode!='a';$('cp').hidden=mode!='c';$('dp').hidden=mode!='d';$('kp').hidden=mode!='k';uiC();for(const m of'fbracdk')$('m'+m).setAttribute('aria-pressed',mode==m)}
+  $('panel').classList.toggle('bos',!mode);$('fp').hidden=mode!='f';$('bp').hidden=!brm();$('ap').hidden=mode!='a';$('cp').hidden=mode!='c';$('dp').hidden=mode!='d';$('kp').hidden=mode!='k';uiC();for(const m of'fbracdk')$('m'+m).setAttribute('aria-pressed',mode==m)}
 const prefs=()=>{const p=PR[pk()];$('bs').value=$('bso').textContent=p[0];$('bk').value=$('bko').textContent=p[1]};
 const reveal=id=>{const e=$(id).querySelector('[aria-pressed=true]');if(e){const p=$(id);p.scrollLeft=e.offsetLeft-p.offsetLeft-(p.clientWidth-e.offsetWidth)/2}};
 $('val').oninput=e=>{let v=+e.target.value;if(Math.abs(v)<4)v=0;if(!faces[af])return;sliding=true;setV(key(),v,REG[reg][1]?side:2);$('vo').textContent=v;$('pars').children[par[reg]].querySelector('b').textContent=v;draw(2)};
@@ -700,8 +703,8 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f||busy)return;busy=t
       const r=await findFaces(d);faces=r.map(m=>makeFace(m.map(p=>[p[0]/q,p[1]/q]))).sort((a,b)=>b.W-a.W);thFor=null;faces.forEach(f=>{f.P=zero();solveFace(f)})}catch(err){console.warn(err);faces=[]}
     hist=[];hp=-1;commit();btns();if(faces[0])focus(faces[0]);ui();draw(1);
     say('Kişi arka plandan ayrılıyor…');await new Promise(r=>setTimeout(r,60));try{await person(c)}catch(err){console.warn(err)}ui();draw(1);if(mode=='a')setTimeout(needBack,50);
-    if(faces.length)say(faces.length>1?`${faces.length} yüz bulundu. Noktalardan tutup çek.`:'Yüz bulundu. Noktalardan tutup çek.',2600);
-    else say('Yüz bulunamadı. "Yüzü işaretle" ile kendin gösterebilir ya da fırçayı kullanabilirsin.',6000);
+    const ne=mode=='f'?'Noktalardan tutup çek.':'Bir araç seç.';if(faces.length)say(faces.length>1?`${faces.length} yüz bulundu. ${ne}`:'Yüz bulundu. '+ne,2600);
+    else{if(!mode){mode='f';ui();draw(0)}say('Yüz bulunamadı. "Yüzü işaretle" ile kendin gösterebilir ya da fırçayı kullanabilirsin.',6000)}
   }catch(err){console.warn(err);say('Bu dosya açılamadı. Başka bir fotoğraf dene.',4000)}
   URL.revokeObjectURL(u);busy=false};
 /* ---------- kaydet ---------- */
