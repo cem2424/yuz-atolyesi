@@ -157,7 +157,7 @@ header .sp{flex:1}
 #giris.d .y{opacity:0;transform:none;transition:opacity .3s}
 #giris.c{opacity:0;pointer-events:none}
 /* Portrenin arkasında hafif akan kodlar; en baştan akar */
-#giris #gm{object-fit:fill;opacity:0;pointer-events:none;transition:opacity 1.2s ease}#giris.m #gm{opacity:.37}#giris.d #gm{visibility:hidden;transition:visibility 0s .3s}
+#giris #gm{object-fit:fill;opacity:0;pointer-events:none;transition:opacity 1.2s ease}#giris.m #gm{opacity:.27}#giris.d #gm{visibility:hidden;transition:visibility 0s .3s}
 /* Başla: kenarında dönen kırmızı neon */
 @property --dn{syntax:'<angle>';inherits:true;initial-value:0deg}
 @keyframes dn{to{--dn:360deg}}
@@ -194,11 +194,11 @@ const hamAl=()=>{if(!ham.src)ham.src=window.GIRIS&&GIRIS.son?J+GIRIS.son:'giris-
 const dal=()=>{const c=document.getElementById('gz'),r=g.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1700/Math.max(r.width,r.height)),W=c.width=Math.round(r.width*d),H=c.height=Math.round(r.height*d),x=c.getContext('2d');
   const wide=r.width/r.height>=.8,bx=wide?W*.36:0,bw=W-bx,s0=(wide?Math.min:Math.max)(bw/1080,H/1920),ex=bx+(bw-1080*s0)/2+AX*s0,ey=(H-1920*s0)*(wide?.5:.36)+AY*s0;
   const TE=Math.log(Math.min(W,H)*2.5/60/s0),DUR=3200,ss=(p,q,v)=>{v=Math.max(0,Math.min(1,(v-p)/(q-p)));return v*v*(3-2*v)};
-  const gmo=Math.min(1,(+getComputedStyle(gm).opacity||0)/.37);let t0=0,lt=0,ilk=0;g.classList.add('d');
+  const gmo=Math.min(1,(+getComputedStyle(gm).opacity||0)/.27);let t0=0,lt=0,ilk=0;g.classList.add('d');
   const ciz=t=>{if(done>1)return;if(ilk<3){ilk++;t0=t}else if(t-lt>100)t0+=t-lt-100;lt=t;const u=Math.min(1,(t-t0)/DUR),v=Math.min(1,u/.74),f=v*v*(1.7-.7*v),T=TE*f,s=s0*Math.exp(T),e=ss(0,.6,f),X=ex+(W/2-ex)*e,Y=ey+(H/2-ey)*e;
     x.globalAlpha=1;x.fillStyle='#000';
     if(u<.72){x.fillRect(0,0,W,H);x.drawImage(ham,X-AX*s,Y-AY*s,1080*s,1920*s);
-      const mk=.37*gmo*(1-ss(.02,.9,T));if(mk>.004&&gm.width){const o=s/s0;x.globalAlpha=mk;x.drawImage(gm,X-ex*o,Y-ey*o,W*o,H*o);x.globalAlpha=1}
+      const mk=.27*gmo*(1-ss(.02,.9,T));if(mk>.004&&gm.width){const o=s/s0;x.globalAlpha=mk;x.drawImage(gm,X-ex*o,Y-ey*o,W*o,H*o);x.globalAlpha=1}
       const hz=tz?Math.min(1,(performance.now()-tz)/250):0,p=hz*ss(.05,.4,T);if(p){x.globalAlpha=p;x.drawImage(yk,X-270.6*s,Y-475.75*s,540*s,960*s)}
       const p2=hz*ss(.7,1.2,T);if(p2){x.globalAlpha=p2;x.drawImage(yn,X-93.1*s,Y-108.75*s,200*s,200*s)}
       const k=ss(.5,.72,u);if(k){x.globalAlpha=k;x.fillRect(0,0,W,H)}}
