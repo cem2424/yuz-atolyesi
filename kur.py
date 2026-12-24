@@ -31,7 +31,7 @@ const downloads={save:async({filename,data})=>{const f=new File([data],filename,
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
 window.claude={use:async n=>({db,downloads,user:{id:async()=>'ben'}})[n]||null}}
-if('serviceWorker'in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol=='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.onmessage=e=>{if(e.data=='saklandi')window.SAKLANDI=1};const sakla=()=>setTimeout(()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('sakla')),4000);addEventListener('girisacildi',sakla,{once:true})});
 </script>
 '''
 U='https://cem2424.github.io/yuz-atolyesi/'
@@ -51,7 +51,8 @@ L=['./','uygulama.webmanifest','simge-192.png']+used;V=hashlib.sha256((s+''.join
 open(os.path.join(O,'sw.js'),'w',encoding='utf8').write(f'''// surum {V}
 const C='yuz-atolyesi',L={json.dumps(L)};
 self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil((async()=>{{await clients.claim();const c=await caches.open(C),ok=new Set(L.map(u=>new URL(u,registration.scope).href));for(const r of await c.keys())if(new URL(r.url).origin==location.origin&&!ok.has(r.url))await c.delete(r);for(const u of L)if(!await c.match(u))await c.add(u).catch(()=>{{}})}})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{{await clients.claim();const c=await caches.open(C),ok=new Set(L.map(u=>new URL(u,registration.scope).href));for(const r of await c.keys())if(new URL(r.url).origin==location.origin&&!ok.has(r.url))await c.delete(r);}})()));
+self.addEventListener('message',e=>{{if(e.data=='sakla')e.waitUntil((async()=>{{const c=await caches.open(C);for(const u of L)if(!await c.match(u))await c.add(u).catch(()=>{{}});e.source&&e.source.postMessage('saklandi')}})())}});
 self.addEventListener('fetch',e=>{{const r=e.request,u=new URL(r.url);if(r.method!='GET')return;
   if(r.mode=='navigate'){{e.respondWith(fetch(r).then(x=>{{if(x.ok){{const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put('./',y)))}}return x}}).catch(()=>caches.match('./')));return}}
   if(u.origin==location.origin&&u.search.startsWith('?v=')||/fonts\\.(googleapis|gstatic)\\.com/.test(u.host))e.respondWith(caches.match(r).then(m=>m||fetch(r).then(x=>{{if(x.ok){{const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,y)))}}return x}})));
