@@ -31,7 +31,12 @@ const downloads={save:async({filename,data})=>{const f=new File([data],filename,
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
 window.claude={use:async n=>({db,downloads,user:{id:async()=>'ben'}})[n]||null}}
-if('serviceWorker'in navigator&&location.protocol=='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.onmessage=e=>{if(e.data=='saklandi')window.SAKLANDI=1};const sakla=()=>setTimeout(()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('sakla')),4000);addEventListener('girisacildi',sakla,{once:true})});
+if('serviceWorker'in navigator&&location.protocol=='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.onmessage=e=>{if(e.data=='saklandi')window.SAKLANDI=1};const sakla=()=>setTimeout(()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('sakla')),4000);addEventListener('girisacildi',sakla,{once:true});
+/* Yeni surum: uygulamaya donunce bakilir; kendi fotografi acik degilse ve ekrana dokunulmadiysa sayfa kendini yeniler. */
+let foto=0,dok=0,eski=!!navigator.serviceWorker.controller,yeni=0;const f=e=>{if(e.target&&e.target.type=='file')foto=1},yenile=()=>{if(yeni&&!foto&&!document.hidden)setTimeout(()=>{if(!foto&&!document.hidden&&Date.now()-dok>1400)location.reload()},1500)};
+for(const t of['click','change'])document.addEventListener(t,f,true);for(const t of['drop','paste'])document.addEventListener(t,()=>{foto=1},true);const d=document.getElementById('dev');d&&d.addEventListener('click',()=>{foto=1},true);document.addEventListener('pointerdown',()=>{dok=Date.now()},true);
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(eski){yeni=1;yenile()}eski=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){navigator.serviceWorker.ready.then(r=>r.update()).catch(()=>{});yenile()}})});
 </script>
 '''
 U='https://cem2424.github.io/yuz-atolyesi/'
@@ -54,7 +59,7 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{{await clients.claim();const c=await caches.open(C),ok=new Set(L.map(u=>new URL(u,registration.scope).href));for(const r of await c.keys())if(new URL(r.url).origin==location.origin&&!ok.has(r.url))await c.delete(r);}})()));
 self.addEventListener('message',e=>{{if(e.data=='sakla')e.waitUntil((async()=>{{const c=await caches.open(C);for(const u of L)if(!await c.match(u))await c.add(u).catch(()=>{{}});e.source&&e.source.postMessage('saklandi')}})())}});
 self.addEventListener('fetch',e=>{{const r=e.request,u=new URL(r.url);if(r.method!='GET')return;
-  if(r.mode=='navigate'){{e.respondWith(fetch(r).then(x=>{{if(x.ok){{const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put('./',y)))}}return x}}).catch(()=>caches.match('./')));return}}
+  if(r.mode=='navigate'){{e.respondWith(fetch(r,{{cache:'no-cache'}}).then(x=>{{if(x.ok){{const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put('./',y)))}}return x}}).catch(()=>caches.match('./')));return}}
   if(u.origin==location.origin&&u.search.startsWith('?v=')||/fonts\\.(googleapis|gstatic)\\.com/.test(u.host))e.respondWith(caches.match(r).then(m=>m||fetch(r).then(x=>{{if(x.ok){{const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,y)))}}return x}})));
 }});
 ''')
