@@ -231,34 +231,66 @@ function makeFace(m){ // m: resim pikselinde noktalar
   f.ec=[cent(q,EL),cent(q,ER)];f.ec.forEach((c,s)=>L.push({x:c[0],y:c[1],g:'e',s}));
   f.bc=[cent(q,[...BLU,...BLD]),cent(q,[...BRU,...BRD])];f.bw=[0,1].map(s=>Math.abs(q[s?300:70][0]-q[s?336:107][0])/2);
   f.nc=cent(q,[129,358,1]);f.mc=cent(q,[61,291,13,14]);f.mh=Math.abs(q[291][0]-q[61][0])/2;
-  const oc=[f.mx,-.1];
-  for(const i of [234,127,162,21,54,103,67,109,10,338,297,332,284,251,389,356,454,93,132,323,361])for(const k of [1.2,1.42]){
-    const up=ss(-.1,.45,-q[i][1]);L.push({x:oc[0]+(q[i][0]-oc[0])*k,y:oc[1]+(q[i][1]-oc[1])*(k+up*.12),g:'h',k:k>1.3?1:.45})}
   const my=(f.top+f.chin)/2,h=(f.chin-f.top)/2;
   for(let j=0;j<22;j++){const t=j/22*6.2832;L.push({x:f.mx+1.12*Math.cos(t),y:my-.12+(h+.62)*Math.sin(t),g:'a'})}
   L.push({x:f.mx,y:f.chin+.24,g:'a'},{x:f.mx-.27,y:f.chin+.16,g:'a'},{x:f.mx+.27,y:f.chin+.16,g:'a'});
-  f.L=L;f.box=[f.mx-1.25,my-.12-h-.75,2.5,2*h+1.5];return f}
+  f.L=L;f.box=[f.mx-1.25,my-.12-h-.75,2.5,2*h+1.5];headGeo(f);return f}
+/* ---------- baş biçimi: saç çizgisi ve saçın dış kenarı fotoğraftan ölçülür ----------
+   Her ayar kendi başına kıvrılmayan yumuşak bir alandır; ayarlar üst üste değil art arda uygulanır, bu yüzden birlikte de yırtılmaz. */
+const HN=72,HY=-.1,SHAPE=['ww','fh','fw','tw','kw','cl','jw','cw','hl','hw','hv'];
+const rp=x=>{const c=.2,m=1/(1-c);return x<=0?0:x>=1?1:x<c?m*x*x/(2*c):x>1-c?1-m*(1-x)*(1-x)/(2*c):m*(x-c/2)};
+function headGeo(f){const q=f.q,ov=OV.map(i=>[q[i][0]-f.mx,q[i][1]-HY]),RO=new Float32Array(HN),RL=new Float32Array(HN),R0=new Float32Array(HN),ang=j=>j/HN*6.283185;
+  for(let j=0;j<HN;j++){const c=Math.cos(ang(j)),s=Math.sin(ang(j));let b=.5;for(let i=0;i<ov.length;i++){const p=ov[i],n=ov[(i+1)%ov.length],ex=n[0]-p[0],ey=n[1]-p[1],d=c*ey-s*ex;if(Math.abs(d)<1e-9)continue;const t=(p[0]*ey-p[1]*ex)/d,k=(p[0]*s-p[1]*c)/d;if(t>0&&k>=0&&k<=1)b=t}
+    R0[j]=b;const up=Math.max(0,-s);RL[j]=b*(1+.04*up);RO[j]=b*(1.12+.28*up)}
+  const smooth=(A,n)=>{for(let k=0;k<n;k++){const o=A.slice();for(let j=0;j<HN;j++)A[j]=(o[(j+HN-1)%HN]+2*o[j]+o[(j+1)%HN])/4}};
+  let lg=[0,0];
+  if(mk&&mk.px){const{w,h,a,px,r}=mk,at=(j,d)=>{const x=(f.mx+Math.cos(ang(j))*d)*f.W,y=(HY+Math.sin(ang(j))*d)*f.W,X=((f.cx+x*f.c-y*f.s)/iw-r[0])/r[2]*w|0,Y=((f.cy+x*f.s+y*f.c)/ih-r[1])/r[3]*h|0;return X<0||Y<0||X>=w||Y>=h?-1:Y*w+X};
+    // dış kenar: kişi maskesinin bittiği yer
+    for(let j=0;j<HN;j++){let d=R0[j]*.9,e=0,l=d;const mx=R0[j]*(1.3+.75*Math.max(0,-Math.sin(ang(j))))+.12;for(;d<mx&&e<3;d+=.01){const i=at(j,d);if(i>=0&&a[i]>127){l=d;e=0}else e++}RO[j]=clamp(l,R0[j]*1.01,mx)}
+    {const o=RO.slice();for(let j=0;j<HN;j++){const m=[];for(let k=-2;k<3;k++)m.push(o[(j+k+HN)%HN]);RO[j]=m.sort((a,b)=>a-b)[2]}}
+    // saç çizgisi: alın renginden saç rengine geçiş
+    const med=L=>[0,1,2].map(k=>L.map(i=>px[i*4+k]).sort((a,b)=>a-b)[L.length>>1]),J=[];for(let j=0;j<HN;j++)if(-Math.sin(ang(j))>.45)J.push(j);
+    const A=[],C=[];for(const j of J){for(const k of[.6,.68,.76]){const i=at(j,R0[j]*k);if(i>=0)A.push(i)}for(const k of[.55,.7,.85]){const i=at(j,R0[j]+(RO[j]-R0[j])*k);if(i>=0&&RO[j]>R0[j]*1.06)C.push(i)}}
+    if(A.length>8&&C.length>8){const sk=med(A),hr=med(C),v=hr.map((x,k)=>x-sk[k]),n=v[0]**2+v[1]**2+v[2]**2;
+      if(n>1600){const V=[];for(const j of J){let d=R0[j]*.72,e=0,l=0;for(;d<RO[j]-.02&&e<5;d+=.01){const i=at(j,d);if(i<0)break;const t=((px[i*4]-sk[0])*v[0]+(px[i*4+1]-sk[1])*v[1]+(px[i*4+2]-sk[2])*v[2])/n;if(t>.5){if(!e)l=d;e++}else e=0}V.push([j,e>=5?clamp(l/R0[j],.8,1.5):0])}
+        const g=V.filter(p=>p[1]).map(p=>p[1]).sort((a,b)=>a-b);if(g.length>J.length*.5){const m=g[g.length>>1];for(const[j,t]of V)RL[j]=R0[j]*(t?clamp(t,m-.18,m+.18):m)}}}
+    // uzun saç: çene hizasında kişi yüzden belirgin geniş mi
+    for(const s of[0,1]){let t=0,n=0;for(let j=0;j<HN;j++){const y=HY+Math.sin(ang(j))*R0[j];if((Math.cos(ang(j))>0)==!!s&&y>.27&&y<.5){t+=RO[j]-R0[j];n++}}lg[s]=n?ss(.08,.18,t/n):0}}
+  smooth(RL,4);smooth(RO,3);for(let j=0;j<HN;j++)RO[j]=Math.max(RO[j],RL[j]+.05);
+  const tp=HN*3/4,yb=Math.min(...[...BLU,...BRU].map(i=>q[i][1]));
+  f.hd={RO,RL,R0,lg,yb,yl:HY-RL[tp],yt:HY-RO[tp],ym:q[17][1]+.015,xc:q[152][0],xj:(q[172][0]+q[397][0])/2}}
+const lut=(A,t)=>{const i=t|0,a=t-i;return A[i%HN]*(1-a)+A[(i+1)%HN]*a};
+// yeni konum -> eski konum (o: [x,y])
+function headInv(f,P,o,on){const D=f.hd,ch=f.chin;
+  for(const k of on){const x=o[0],y=o[1],rx=x-(k=='cw'||k=='cl'?D.xc:k=='jw'?D.xj:f.mx),a=Math.abs(rx),sg=rx<0?-1:1,w=ss(-.18,.18,rx),v=(P[k][0]*(1-w)+P[k][1]*w)/100;if(!v)continue;const far=1-ss(.72,1.25,a);let dx=0,dy=0;
+    if(k[0]=='h'){const r=Math.hypot(rx,y-HY);if(r<.02)continue;let t=Math.atan2(y-HY,rx)/6.283185*HN;if(t<0)t+=HN;const cx=rx/r,cy=(y-HY)/r,rl=lut(D.RL,t),ro=lut(D.RO,t);let d=0;
+      if(k=='hv'){const b=Math.min(rl,ro-.1),A=v*ss(.25,.97,-cy)*(v>0?Math.min(.55*(ro-b),.17):Math.min(.38*(ro-b),.12));d=A*rp((r-b)/(ro+A-b))*(1-ss(0,.6,r-ro-A))}
+      else if(k=='hw'){const L=cx<0?D.lg[0]:D.lg[1],ear=ss(.06,-.3,y),lo=L*(1-ss(ch,ch+.4,y)),b=Math.min(Math.max(rl,L*lut(D.R0,t)),ro-.12),A=v*ss(.2,.75,Math.abs(cx))*Math.max(ear,lo)*Math.min(v>0?.065:.05,.5*(ro-b));d=A*rp((r-b)/(ro+A-b))*(1-ss(0,.45,r-ro-A))}
+      else{const uw=ss(.3,.75,-cy),b=Math.min((HY-D.yb)/Math.max(.3,-cy)+.03,rl-.12),A=-v*uw*Math.min(.07,.42*Math.max(.05,ro-rl),.42*(rl-b));d=A*rp((r-b)/(rl+A-b))*(1-rp((r-rl-A)/(ro-rl-A)))}
+      dx=cx*d;dy=cy*d}
+    else if(k=='fh'){const A=v*.08,b=D.yb-.015;dy=-A*rp((b-y)/(b-D.yl+A))*far*(1-ss(0,.6,D.yt-A-y))}
+    else if(k=='fw'){const A=v*.045;dx=sg*A*rp((a-.1)/(.42))*ss(D.yb+.1,D.yb-.14,y)*(1-.5*ss(D.yl,D.yt,y))*far}
+    else if(k=='ww'){const A=v*(v>0?.065:.055);dx=sg*A*rp((a-.08)/(.44))*(1-.45*ss(-.15,D.yt,y))*(1-.4*ss(ch*.55,ch,y))*(1-ss(ch-.02,ch+.5,y))*far}
+    else if(k=='tw'){dx=sg*v*.04*rp((a-.12)/.38)*(1-ss(.05,y<-.12?.75:.45,Math.abs(y+.12)))*far}
+    else if(k=='kw'){dx=sg*v*.042*rp((a-.12)/.36)*(1-ss(0,.4,Math.abs(y-ch*.33)))*far}
+    else if(k=='jw'){dx=sg*v*(v>0?.055:.06)*rp((a-.1)/.32)*(1-ss(.02,.42,Math.abs(y-ch*.72)))*(1-ss(.5,1,a))}
+    else if(k=='cw'){dx=sg*v*.05*rp(a/.24)*(1-ss(.04,.32,Math.abs(y-ch*.95)))*(1-ss(.26,.62,a))}
+    else if(k=='cl'){const A=v*(v>0?.1:.075),b=Math.min(D.ym,ch-.16);dy=A*rp((y-b)/(ch+A-b))*(1-ss(0,.5,y-ch-A))*(1-ss(.22,.68,a))}
+    o[0]=x-dx;o[1]=y-dy}}
+const onS=P=>SHAPE.filter(k=>P[k][0]||P[k][1]);
+function headFwd(f,P,x,y){const on=onS(P);if(!on.length)return[x,y];let a=x,b=y;const o=[0,0];for(let i=0;i<24;i++){o[0]=a;o[1]=b;headInv(f,P,o,on);a+=x-o[0];b+=y-o[1]}return[a,b]}
 function shift(f,p,P){ // noktanın yer değiştirmesi (yüz genişliği biriminde)
   const {x,y,g}=p,rx=x-f.mx,sg=rx<0?-1:1,m=ss(-.12,.12,rx),v=(k,s)=>(s===undefined?P[k][0]*(1-m)+P[k][1]*m:P[k][s])/100;
-  let dx=0,dy=0;const t=y>0?y/f.chin:0,u=y<0?y/f.top:0;
-  if(g=='o'||g=='h'||g=='c'){
-    const K=g=='c'?.45:1,H=g=='h';
-    const side=ss(0,.35,Math.abs(rx));
-    dx+=K*rx*(v('ww')<0?.145:.19)*v('ww')*(1-ss(.5,1.3,u)*.8)*(1-ss(.5,1.05,t)*.7)*(H?(p.k<1?.85:.6):1);
-    dx+=K*sg*.075*v('tw')*side*bump(y,-.12,.42);
-    dx+=K*sg*.065*v('kw')*side*bump(t,.33,.42);
-    if(!H){dx+=K*rx*.25*v('jw')*bump(t,.72,.42);dx+=rx*.6*v('cw')*bump(t,1,.24);dy+=.16*v('cl')*ss(.55,1,t)}
-    dx+=rx*.3*v('fw')*ss(.25,.8,u)*(H?.75:1);
-    dy-=.15*v('fh')*ss(.3,1,u)*(H?.8:1);
-    dy+=.11*v('hl')*ss(.35,1,u)*(H?(p.k<1?.35:0):1);
-    if(H){const a=v('hv'),b=v('hw');dy-=(a<0?.065:.14)*a*p.k*ss(.1,1,u);dx+=sg*(b<0?.07:.15)*b*p.k*side}
+  let dx=0,dy=0;
+  if(g=='o'){ // kaş kuyruğu yüz kenarına yakınsa kenar da onunla kaysın
+    const s=rx<0?0:1,b=f.q[s?300:70],d=Math.hypot(x-b[0],y-b[1]),e=1-ss(.05,.28,d);if(e)dy=e*.7*-.075*v('by',s);
   }else if(g=='e'){
     const s=p.s,d=s?1:-1,c=f.ec[s];let ax=x-c[0],ay=y-c[1];const z=.38*v('es',s),a=-d*.3*v('et',s);
     const nx=ax*(1+z+.28*v('ew',s)),ny=ay*(1+z+.5*v('eh',s));
     dx=nx-ny*a-ax+d*.05*v('ed',s);dy=ny+nx*a-ay-.06*v('ey',s);
   }else if(g=='bu'||g=='bd'){
     const s=p.s,d=s?1:-1,c=f.bc[s],ax=x-c[0];
-    dx=ax*.25*v('bw',s)+d*.055*v('bd',s);
+    const ed=ss(-.02,.12,Math.abs(f.q[s?454:234][0]-x));dx=ax*.25*v('bw',s)*(ax*d>0?ed:1)+d*.05*v('bd',s)*ed;
     dy=-.075*v('by',s)-d*ax*.35*v('bt',s)-.045*v('ba',s)*(1-Math.min(1,(ax/f.bw[s])**2))+(g=='bu'?-1:1)*.022*v('bh',s);
   }else if(g=='n'){
     const c=f.nc,ax=x-f.q[1][0],w=ss(.08,f.nc[1]*.95,y),z=.3*v('ns',0);
@@ -275,17 +307,32 @@ function shift(f,p,P){ // noktanın yer değiştirmesi (yüz genişliği birimin
 const R=.62,phi=r=>{r/=R;if(r>=1)return 0;const a=1-r;return a*a*a*a*(4*r+1)};
 const GN=112;
 function solveFace(f){ // ters alan: yeni konumdan eski konuma
-  const P=f.P;f.on=KEYS.some(k=>P[k][0]||P[k][1]);if(!f.on)return;
+  const P=f.P;const hs=onS(P),fs=KEYS.some(k=>!SHAPE.includes(k)&&(P[k][0]||P[k][1]));f.on=hs.length>0||fs;if(!f.on)return;
+  const G=f.G||(f.G=new Float32Array(GN*GN*2)),[x0,y0,w,h]=f.box;G.fill(0);if(fs){solveIn(f,P,G,x0,y0,w,h);guard(G,w,h)}if(hs.length)solveHead(f,P,hs,G,x0,y0,w,h);
+  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const e=Math.min(i,j,GN-1-i,GN-1-j)/9;if(e<1){const o=(j*GN+i)*2,k=e*e*(3-2*e);G[o]*=k;G[o+1]*=k}}}
+function solveHead(f,P,hs,G,x0,y0,w,h){const S=hs0||(hs0=new Float32Array(G.length)),o=[0,0];S.set(G);
+  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const n=(j*GN+i)*2,x=x0+i/(GN-1)*w,y=y0+j/(GN-1)*h;o[0]=x;o[1]=y;headInv(f,P,o,hs);
+    const u=clamp((o[0]-x0)/w*(GN-1),0,GN-1.001),v=clamp((o[1]-y0)/h*(GN-1),0,GN-1.001),a=u|0,b=v|0,p=u-a,q=v-b,m=(b*GN+a)*2,t=m+GN*2;
+    for(let k=0;k<2;k++)G[n+k]=o[k]-(k?y:x)+(S[m+k]*(1-p)+S[m+2+k]*p)*(1-q)+(S[t+k]*(1-p)+S[t+2+k]*p)*q}}
+// emniyet: aşırı zorlanan yerde kıvrılmayı yalnız orada azaltır
+function guard(G,w,h){const N=GN,ix=(N-1)/w,iy=(N-1)/h,M=.22;let T;
+  for(let it=0;it<7;it++){let bad=0;T=new Float32Array(N*N).fill(1);
+    for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const o=(j*N+i)*2,p=o+N*2;for(let q=0;q<2;q++){const u=q?p:o,l=q?o+2:o,m=l+N*2,a=(G[u+2]-G[u])*ix,b=(G[u+3]-G[u+1])*ix,c=(G[m]-G[l])*iy,d=(G[m+1]-G[l+1])*iy,tr=a+d,dt=a*d-b*c;
+      if(1+tr+dt>=M)continue;const D=tr*tr-4*dt*(1-M);let t=Math.abs(dt)<1e-6?-(1-M)/tr:(-tr-Math.sqrt(Math.max(0,D)))/(2*dt);if(!(t>0&&t<1))t=Math.abs(dt)<1e-6?.5:clamp((-tr+Math.sqrt(Math.max(0,D)))/(2*dt),.3,.97);bad++;t=Math.max(.3,t*.96);for(const z of[j*N+i,j*N+i+1,j*N+N+i,j*N+N+i+1])T[z]=Math.min(T[z],t)}}
+    if(!bad)return;const K=9;let U=new Float32Array(N*N);
+    for(const s of[1,N]){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const z=j*N+i,c=s==1?i:j;let m=1;for(let k=-K;k<=K;k++)if(c+k>=0&&c+k<N)m=Math.min(m,T[z+k*s]);U[z]=m}[T,U]=[U,T]}
+    for(let r=0;r<2;r++)for(const s of[1,N]){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const z=j*N+i,c=s==1?i:j;let m=0;for(let k=-4;k<=4;k++)m+=T[z+clamp(c+k,0,N-1)*s-c*s];U[z]=m/9}[T,U]=[U,T]}
+    for(let i=0;i<N*N;i++){G[i*2]*=T[i];G[i*2+1]*=T[i]}}}
+let hs0;
+function solveIn(f,P,G,x0,y0,w,h){ // göz, kaş, burun, ağız
   const L=f.L,n=L.length,T=L.map(p=>{const d=shift(f,p,P);return[p.x+d[0],p.y+d[1],-d[0],-d[1]]});f.T=T;
   const A=new Float64Array(n*n),bx=new Float64Array(n),by=new Float64Array(n);
   for(let i=0;i<n;i++){bx[i]=T[i][2];by[i]=T[i][3];for(let j=0;j<=i;j++)A[i*n+j]=phi(Math.hypot(T[i][0]-T[j][0],T[i][1]-T[j][1]))+(i==j?.004:0)}
   for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i*n+j];for(let k=0;k<j;k++)s-=A[i*n+k]*A[j*n+k];A[i*n+j]=i==j?Math.sqrt(Math.max(s,1e-9)):s/A[j*n+j]}
   for(const b of[bx,by]){for(let i=0;i<n;i++){let s=b[i];for(let k=0;k<i;k++)s-=A[i*n+k]*b[k];b[i]=s/A[i*n+i]}for(let i=n-1;i>=0;i--){let s=b[i];for(let k=i+1;k<n;k++)s-=A[k*n+i]*b[k];b[i]=s/A[i*n+i]}}
-  const G=f.G||(f.G=new Float32Array(GN*GN*2)),[x0,y0,w,h]=f.box;G.fill(0);
   for(let k=0;k<n;k++){const px=T[k][0],py=T[k][1],a=bx[k],b=by[k];if(Math.abs(a)+Math.abs(b)<1e-7)continue;
     const i0=Math.max(1,Math.ceil((px-R-x0)/w*(GN-1))),i1=Math.min(GN-2,Math.floor((px+R-x0)/w*(GN-1))),j0=Math.max(1,Math.ceil((py-R-y0)/h*(GN-1))),j1=Math.min(GN-2,Math.floor((py+R-y0)/h*(GN-1)));
-    for(let j=j0;j<=j1;j++){const dy=y0+j/(GN-1)*h-py;for(let i=i0;i<=i1;i++){const dx=x0+i/(GN-1)*w-px,q=dx*dx+dy*dy;if(q>=R*R)continue;const r=Math.sqrt(q)/R,s=(1-r)*(1-r),e=s*s*(4*r+1),o=(j*GN+i)*2;G[o]+=a*e;G[o+1]+=b*e}}}
-  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const e=Math.min(i,j,GN-1-i,GN-1-j)/9;if(e<1){const o=(j*GN+i)*2,k=e*e*(3-2*e);G[o]*=k;G[o+1]*=k}}}
+    for(let j=j0;j<=j1;j++){const dy=y0+j/(GN-1)*h-py;for(let i=i0;i<=i1;i++){const dx=x0+i/(GN-1)*w-px,q=dx*dx+dy*dy;if(q>=R*R)continue;const r=Math.sqrt(q)/R,s=(1-r)*(1-r),e=s*s*(4*r+1),o=(j*GN+i)*2;G[o]+=a*e;G[o+1]+=b*e}}}}
 const tmp=[0,0];
 function faceMap(f,x,y){ // tmp: kaynak konum
   tmp[0]=x;tmp[1]=y;if(!f.on)return;
@@ -365,7 +412,7 @@ function setMask(c,a,r){const w=c.width,h=c.height,n=w*h,px=c.getContext('2d').g
   let L=[{w,h,d:new Float32Array(n*4)}];for(let i=0;i<n;i++)if(!d[i]){for(let k=0;k<3;k++)L[0].d[i*4+k]=px[i*4+k];L[0].d[i*4+3]=1}
   pull(L);
   const f=new Uint8Array(n*4),D=L[0].d;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,s=D[i*4+3]||1;for(let k=0;k<3;k++)f[i*4+k]=D[i*4+k]/s;let t=0;for(let b=-1;b<2;b++)for(let e=-1;e<2;e++)t+=d[clamp(y+b,0,h-1)*w+clamp(x+e,0,w-1)];f[i*4+3]=t/9}
-  mk={w,h,a,f,r,q:patches(px,d,w,h)};glMask()}
+  mk={w,h,a,f,r,px,q:patches(px,d,w,h)};glMask();faces.forEach(f=>{headGeo(f);solveFace(f)})}
 // kişinin kenarındaki şeridi, çevredeki gerçek dokudan parça taşıyarak doldurur (renk değil, konum farkı saklar)
 function patches(px,d,W0,H0){const w=W0>>1,h=H0>>1,n=w*h,C=new Float32Array(n*3),K=new Uint8Array(n),O=new Int16Array(n*2),cf=new Float32Array(n),P=4,S=34,BAND=24;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let hol=0,i=y*w+x;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const j=(y*2+b)*W0+x*2+a;if(d[j])hol=1;for(let k=0;k<3;k++)C[i*3+k]+=px[j*4+k]/4}K[i]=hol?0:1;cf[i]=K[i]}
@@ -562,19 +609,19 @@ new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(!r.width||
 /* ---------- tutma noktaları ---------- */
 // bölge: [nokta bulucu, taraf, yatay anahtar, yatay kazanç, dikey anahtar, dikey kazanç]
 const HD=[
- [[10,2,'',0,'fh',-.15],[103,0,'fw',-.09,'hl',.08],[332,1,'fw',.09,'hl',.08],['h',2,'',0,'hv',-.14],['hl',0,'hw',-.16,'',0],['hr',1,'hw',.16,'',0]],
+ [['hc',2,'',0,'fh',-.08],['f0',0,'fw',-.022,'hl',.06],['f1',1,'fw',.022,'hl',.06],['h',2,'',0,'hv',-.12],['hl',0,'hw',-.06,'',0],['hr',1,'hw',.06,'',0]],
  [['bl',0,'bd',-.055,'by',-.075],['br',1,'bd',.055,'by',-.075],[70,0,'',0,'bt',-.06],[300,1,'',0,'bt',-.06]],
  [[145,0,'ed',-.05,'ey',-.06],[374,1,'ed',.05,'ey',-.06],[33,0,'ew',-.035,'et',-.035],[263,1,'ew',.035,'et',-.035],[159,0,'',0,'eh',-.022],[386,1,'',0,'eh',-.022]],
  [[1,2,'',0,'nl',.085],[129,2,'nw',-.06,'',0],[358,2,'nw',.06,'',0],[6,2,'nb',.05,'',0]],
  [[61,2,'mw',-.07,'ms',-.075],[291,2,'mw',.07,'ms',-.075],[0,2,'',0,'mu',-.036],[17,2,'',0,'ml',.042]],
- [[152,2,'',0,'cl',.16],[172,0,'jw',-.09,'',0],[397,1,'jw',.09,'',0],[176,0,'cw',-.07,'',0],[400,1,'cw',.07,'',0]],
- [[132,0,'ww',-.09,'',0],[361,1,'ww',.09,'',0],[162,0,'tw',-.07,'',0],[389,1,'tw',.07,'',0],[93,0,'kw',-.06,'',0],[323,1,'kw',.06,'',0]]];
+ [[152,2,'',0,'cl',.1],[172,0,'jw',-.055,'',0],[397,1,'jw',.055,'',0],[176,0,'cw',-.045,'',0],[400,1,'cw',.045,'',0]],
+ [[132,0,'ww',-.06,'',0],[361,1,'ww',.06,'',0],[162,0,'tw',-.04,'',0],[389,1,'tw',.04,'',0],[93,0,'kw',-.042,'',0],[323,1,'kw',.042,'',0]]];
 function hpos(f,h){let x,y,p;const k=h[0];
   if(typeof k=='number'){p=f.L.find(q=>q.i===k)}
   else if(k=='el'||k=='er')p=f.L.find(q=>q.g=='e'&&q.i===undefined&&q.s==(k=='er'?1:0));
   else if(k=='bl'||k=='br')p=f.L.find(q=>q.i==(k=='bl'?105:334));
-  else{const H=f.L.filter(q=>q.g=='h'&&q.k==1);p=k=='h'?H[8]:k=='hl'?H[2]:H[14]}
-  const d=shift(f,p,f.P);x=(p.x+d[0])*f.W;y=(p.y+d[1])*f.W;x=f.cx+x*f.c-y*f.s;y=f.cy+(p.x+d[0])*f.W*f.s+y*f.c;
+  else{const D=f.hd,[t,A]={h:[.75,D.RO],hc:[.75,D.RL],f0:[.65,D.RL],f1:[.85,D.RL],hl:[.55,D.RO],hr:[.95,D.RO]}[k],r=lut(A,t*HN);p={x:f.mx+Math.cos(t*6.283185)*r,y:HY+Math.sin(t*6.283185)*r,g:'a'}}
+  const d=shift(f,p,f.P),e=headFwd(f,f.P,p.x+d[0],p.y+d[1]);x=e[0]*f.W;y=e[1]*f.W;[x,y]=[f.cx+x*f.c-y*f.s,f.cy+x*f.s+y*f.c];
   const b=sampB(x,y);return toScr(x-b[0],y-b[1])}
 function overlay(){oc.setTransform(D,0,0,D,0,0);oc.clearRect(0,0,sw,sh);if(orig)return;if(mode=='k')return kDraw();
   if(taps){oc.fillStyle='#f3b768';oc.strokeStyle='#fff';oc.lineWidth=2;for(const t of taps){const[x,y]=toScr(...t);oc.beginPath();oc.arc(x,y,7,0,7);oc.fill();oc.stroke()}return}
@@ -719,9 +766,11 @@ $('save').onclick=async()=>{if(busy)return;busy=true;say('Hazırlanıyor…');aw
 $('dl').onclick=async()=>{try{await dls.save({filename:'yuz-atolyesi.jpg',data:outB})}catch(e){if(e.code!='declined')$('stx').textContent='İndirme burada çalışmadı. Resme basılı tutup kaydet.'}};
 $('back').onclick=()=>{$('sheet').hidden=true;$('out').removeAttribute('src');outB=null;draw(0)};
 /* ---------- örnek yüz: ben.js (sahibinin portresi, noktaları ve maskesi hazır) ---------- */
-async function sample(){await script('ben.js?v=b280ff4b');const b=window.BEN,ld=async(s,w,h)=>{const m=new Image;m.src=s;await m.decode();const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d',{willReadFrequently:true}).drawImage(m,0,0,w,h);return c};
-  const c=await ld('data:image/jpeg;base64,'+b.img,b.w,b.h),k=await ld('data:image/png;base64,'+b.mask,b.mw,b.mh),s=document.createElement('canvas');s.width=b.mw;s.height=b.mh;s.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0,b.mw,b.mh);
-  if(!demo)return;const p=k.getContext('2d').getImageData(0,0,b.mw,b.mh).data;setImage(c,[makeFace(b.pts)]);demoM={c:s,a:new Uint8Array(b.mw*b.mh).map((_,i)=>p[i*4])};setMask(demoM.c,demoM.a,[0,0,1,1]);window.BEN=null;ui();draw(1)}
+async function sample(){await script('ben.js?v=b280ff4b');const b=window.BEN,ld=async(s,w,h,W)=>{const m=new Image;m.src=s;await m.decode();const c=document.createElement('canvas');c.width=W;c.height=h;c.getContext('2d',{willReadFrequently:true}).drawImage(m,0,0,w,h);return c};
+  // yüz tam ortada dursun: örnek fotoğrafın sağındaki fazla boşluk kırpılır
+  const mw=Math.round(b.mw*.932),cw=Math.round(b.w*mw/b.mw);
+  const c=await ld('data:image/jpeg;base64,'+b.img,b.w,b.h,cw),k=await ld('data:image/png;base64,'+b.mask,b.mw,b.mh,mw),s=document.createElement('canvas');s.width=mw;s.height=b.mh;s.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0,mw,b.mh);
+  if(!demo)return;const p=k.getContext('2d').getImageData(0,0,mw,b.mh).data;setImage(c,[makeFace(b.pts)]);demoM={c:s,a:new Uint8Array(mw*b.mh).map((_,i)=>p[i*4])};setMask(demoM.c,demoM.a,[0,0,1,1]);window.BEN=null;ui();draw(1)}
 /* ---------- eski örnek çizim (artık kullanılmıyor) ---------- */
 function drawing(bg){const c=document.createElement('canvas');c.width=1200;c.height=1440;const g=c.getContext('2d'),W=520,X=600,Y=660,m={};for(const i of USED)m[i]=[X+TPL[i][0]*W,Y+TPL[i][1]*W];
   const sm=(a,close=1)=>{g.beginPath();const n=a.length,md=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];if(close){g.moveTo(...md(a[n-1],a[0]));for(let i=0;i<n;i++)g.quadraticCurveTo(...a[i],...md(a[i],a[(i+1)%n]));g.closePath()}else{g.moveTo(...a[0]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(...a[i],...md(a[i],a[i+1]));g.lineTo(...a[n-1])}},
