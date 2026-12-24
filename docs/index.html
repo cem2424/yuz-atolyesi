@@ -945,8 +945,8 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f||busy)return;busy=t
   URL.revokeObjectURL(u);busy=false};
 /* ---------- otomatik kayıt: yalnız bu cihazda (IndexedDB), son fotoğraf ve ayarları ---------- */
 const ido=(m,f)=>new Promise((y,n)=>{const r=indexedDB.open('yuz-atolyesi',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>n(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>{d.close();y(q&&q.result)};t.onerror=t.onabort=()=>{d.close();n(t.error)}}});
-let otT=0,otB=false,otI=null,otH=null,otK='';function oto(){clearTimeout(otT);otT=setTimeout(otoY,1200)}
-async function otoY(){clearTimeout(otT);if(demo||hp<1)return;if(busy||orig||ptr||otB){oto();return}otB=true;
+let otT=0,otB=false,otI=null,otH=null,otK='';let otW=0;function oto(){clearTimeout(otT);const n=Date.now();otW=otW||n;otT=setTimeout(otoY,otI!=lastImg||n-otW>4000?200:1200)}
+async function otoY(){clearTimeout(otT);if(demo||hp<1)return;if(busy||orig||ptr||otB){oto();return}otB=true;otW=0;
   try{const yeni=otI!=lastImg||otH!=heals,im=lastImg,h=heals,k=yeni?Date.now().toString(36):otK,s={k,t:Date.now(),B:B.slice(),Z:Z.slice(),T:T.slice(),G:{...G},C:cpC(C),fn:C.f>=0?FL[C.f].n:'',K:{...CR},F:faces.map(f=>({m:Object.fromEntries(USED.map(i=>[i,[f.nk[i][0],f.nk[i][1]]])),P:copyP(f.P)})),M:mk&&{w:mk.w,h:mk.h,px:mk.px,a:mk.a,r:mk.r}},b=yeni?await new Promise(r=>im.toBlob(r,'image/jpeg',.95)):null;
     if(!yeni||b&&im==lastImg){await ido('readwrite',o=>{if(b)o.put({k,b},'foto');o.put(s,'is')});otI=im;otH=h;otK=k}else oto()}catch(e){console.warn(e)}otB=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)otoY()});

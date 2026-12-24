@@ -1,4 +1,4 @@
-// surum cf57f71f1b
+// surum 1e7b25b7b1
 const C='yuz-atolyesi',L=["./", "uygulama.webmanifest", "simge-192.png", "ben.js?v=b280ff4b", "detect.js?v=ecd06832", "giris-1.js?v=f51447ad", "giris-2.js?v=f51447ad", "giris-3.js?v=f51447ad", "giris-son.jpg?v=e70254a3", "goz.js?v=464119f8", "human.js?v=f7b65bcf", "models.js?v=2750451c"];
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await clients.claim();const c=await caches.open(C),ok=new Set(L.map(u=>new URL(u,registration.scope).href));for(const r of await c.keys())if(new URL(r.url).origin==location.origin&&!ok.has(r.url))await c.delete(r);})()));
