@@ -1,0 +1,3 @@
+human.js: Human, https://github.com/vladmandic/human - MIT License, Copyright (c) Vladimir Mandic
+TensorFlow.js (human.js icinde) - Apache License 2.0, Copyright Google LLC
+Instrument Sans - SIL Open Font License 1.1
